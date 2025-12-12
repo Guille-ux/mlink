@@ -20,11 +20,24 @@ void mapRel2Sym(RelocationSymbol *rel, LinkerTable *table) {
 
 void newRelocationRequest(ByteStream *stream, size_t pos, size_t size, const char *tag, size_t len) {
 	Symbol newSym;
+	newSym.present = false;	
 	newSym.size = size;
 	newSym.value = pos;
 	newSym.type = SYM_RELOCATION_REQUEST;
 	memcpy(newSym.name, tag, (MAX_SYMBOL_NAME > len) ? len : MAX_SYMBOL_NAME);
 	newSym.name[(len < MAX_SYMBOL_NAME)? len : MAX_SYMBOL_NAME] = '\0';
+	
+	streamAppendBytes(stream, (uint8_t*)&newSym, sizeof(Symbol));
+}
+
+void appendRelocationSymbol(ByteStream *stream, RelocationSymbol *rel) {
+	Symbol newSym;
+	newSym.present = rel->ready;
+	newSym.type = SYM_LABEL;
+	newSym.value = rel->direction;
+	newSym.size = 0;
+	memcpy(newSym.name, rel->name, 17);
+	newSym.name[17]='\0';
 	
 	streamAppendBytes(stream, (uint8_t*)&newSym, sizeof(Symbol));
 }
